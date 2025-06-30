@@ -276,7 +276,7 @@ import weka.core.TechnicalInformation.Type;
  *  · 5: Node by node - Gain ratio (Set of samples)
  *  · 6: Node by node - Gain ratio (Whole data) x Size
  *  · 7: Node by node - Gain ratio (Set of samples) x Size
- * (Default: Size)</pre>
+ * (Default: 5)</pre>
  * 
  * <pre>-PCTB-HC
  * Build the partial tree ordered by a criteria using Hill Climbing (instead of Best-first).
@@ -284,7 +284,7 @@ import weka.core.TechnicalInformation.Type;
  *
  * <pre>-PCTB-CU
  * Use unpruned partial Consolidated Tree (CT).
- * (Default: true)</pre>
+ * (Default: false)</pre>
  * 
  * <pre>-PCTB-CC
  * Collapse the partial Consolidated Tree (CT).
@@ -293,7 +293,7 @@ import weka.core.TechnicalInformation.Type;
  * <pre>-PCTB-WP
  * Determines whether to prune the base trees without preserving the structure of
  * the partially consolidated tree (or not). 
- * (Default: false)</pre>
+ * (Default: true)</pre>
  * 
  * <pre>-PCTB-V mode
  * Determines how many base trees will be shown:
@@ -763,7 +763,7 @@ public class J48PartiallyConsolidated
 	 *  · 5: Node by node - Gain ratio (Set of samples)
 	 *  · 6: Node by node - Gain ratio (Whole data) x Size
 	 *  · 7: Node by node - Gain ratio (Set of samples) x Size
-	 * (Default: Size)</pre>
+	 * (Default: 5)</pre>
 	 * 
 	 * <pre>-PCTB-HC
 	 * Build the partial tree ordered by a criteria using Hill Climbing (instead of Best-first).
@@ -771,7 +771,7 @@ public class J48PartiallyConsolidated
 	 *
 	 * <pre>-PCTB-CU
 	 * Use unpruned partial Consolidated Tree (CT).
-	 * (Default: true)</pre>
+	 * (Default: false)</pre>
 	 * 
 	 * <pre>-PCTB-CC
 	 * Collapse the partial Consolidated Tree (CT).
@@ -780,7 +780,7 @@ public class J48PartiallyConsolidated
 	 * <pre>-PCTB-WP
 	 * Determines whether to prune the base trees without preserving the structure of
 	 * the partially consolidated tree (or not). 
-	 * (Default: false)</pre>
+	 * (Default: true)</pre>
 	 * 
 	 * <pre>-PCTB-V mode
 	 * Determines how many base trees will be shown:
@@ -891,7 +891,7 @@ public class J48PartiallyConsolidated
 	 *  · 5: Node by node - Gain ratio (Set of samples)
 	 *  · 6: Node by node - Gain ratio (Whole data) x Size
 	 *  · 7: Node by node - Gain ratio (Set of samples) x Size
-	 * (Default: Size)</pre>
+	 * (Default: 5)</pre>
 	 * 
 	 * <pre>-PCTB-HC
 	 * Build the partial tree ordered by a criteria using Hill Climbing (instead of Best-first).
@@ -899,7 +899,7 @@ public class J48PartiallyConsolidated
 	 *
 	 * <pre>-PCTB-CU
 	 * Use unpruned partial Consolidated Tree (CT).
-	 * (Default: true)</pre>
+	 * (Default: false)</pre>
 	 * 
 	 * <pre>-PCTB-CC
 	 * Collapse the partial Consolidated Tree (CT).
@@ -908,7 +908,7 @@ public class J48PartiallyConsolidated
 	 * <pre>-PCTB-WP
 	 * Determines whether to prune the base trees without preserving the structure of
 	 * the partially consolidated tree (or not). 
-	 * (Default: false)</pre>
+	 * (Default: true)</pre>
 	 * 
 	 * <pre>-PCTB-V mode
 	 * Determines how many base trees will be shown:
