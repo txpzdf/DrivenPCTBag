@@ -214,7 +214,7 @@ public class C45ItPruneableClassifierTree extends C45PruneableClassifierTree {
 				text.append("[" + ((C45ItPruneableClassifierTree) m_sons[i]).m_order + "] ");
 				text.append(m_localModel.dumpLabel(i, m_train));
 			} else {
-				m_sons[i].dumpTree(depth + 1, text);
+				((C45ItPruneableClassifierTree) m_sons[i]).dumpTree(depth + 1, text);
 			}
 		}
 	}

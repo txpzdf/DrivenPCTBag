@@ -211,15 +211,7 @@ public class C45ConsolidatedPruneableClassifierTree extends
 
 		try {
 			StringBuffer text = new StringBuffer();
-
-			if (m_isLeaf) {
-				text.append(": ");
-				text.append(m_localModel.dumpLabel(0, m_train));
-			} else {
-				dumpTree(0, text);
-			}
-			text.append("\n\nNumber of Leaves  : \t" + numLeaves() + "\n");
-			text.append("\nSize of the tree : \t" + numNodes() + "\n");
+			text.append(super.toString());
 			text.append("=> Number of inner nodes : \t" + (numNodes()-numLeaves()) + "\n");
 	        text.append("\nAverage length of branches : \t" + 
 	        		Utils.roundDouble(averageBranchesLength(false),2) + "\n");

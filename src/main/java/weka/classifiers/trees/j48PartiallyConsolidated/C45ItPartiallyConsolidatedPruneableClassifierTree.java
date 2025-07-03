@@ -451,6 +451,37 @@ public class C45ItPartiallyConsolidatedPruneableClassifierTree extends C45Partia
 	}
 
 	/**
+	 * Prints tree structure.
+	 * 
+	 * @return the tree structure
+	 */
+	@Override
+	public String toString() {
+
+		try {
+			StringBuffer text = new StringBuffer();
+
+			if (m_isLeaf) {
+				text.append(": ");
+				text.append(m_localModel.dumpLabel(0, m_train));
+			} else {
+				dumpTree(0, text);
+			}
+			text.append("\n\nNumber of Leaves  : \t" + numLeaves() + "\n");
+			text.append("\nSize of the tree : \t" + numNodes() + "\n");
+			text.append("=> Number of inner nodes : \t" + (numNodes()-numLeaves()) + "\n");
+	        text.append("\nAverage length of branches : \t" + 
+	        		Utils.roundDouble(averageBranchesLength(false),2) + "\n");
+	        text.append("\nAverage length of Branches weighted by leaves size : \t" + 
+	        		Utils.roundDouble(averageBranchesLength(true),2) + "\n");
+
+			return text.toString();
+		} catch (Exception e) {
+			return "Can't print classification tree.";
+		}
+	}
+
+	/**
 	 * Help method for printing tree structure.
 	 * 
 	 * @param depth the current depth
@@ -478,7 +509,7 @@ public class C45ItPartiallyConsolidatedPruneableClassifierTree extends C45Partia
 				text.append("[" + ((C45ItPartiallyConsolidatedPruneableClassifierTree)m_sons[i]).m_order + "] ");
 				text.append(m_localModel.dumpLabel(i, m_train));
 			} else {
-				m_sons[i].dumpTree(depth + 1, text);
+				((C45ItPartiallyConsolidatedPruneableClassifierTree)m_sons[i]).dumpTree(depth + 1, text);
 			}
 		}
 	}
