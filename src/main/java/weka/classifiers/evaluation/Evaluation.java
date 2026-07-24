@@ -459,10 +459,10 @@ public class Evaluation implements Summarizable, RevisionHandler, Serializable {
   protected List<String> m_metricsToDisplay = new ArrayList<String>();
 
   public static final String[] BUILT_IN_EVAL_METRICS = {"Correct",
-          "Incorrect", "Kappa", "Total cost", "Average cost", "KB relative",
+          "Incorrect", "Kappa", "aBalAcc", "Total cost", "Average cost", "KB relative",
           "KB information", "Correlation", "Complexity 0", "Complexity scheme",
           "Complexity improvement", "MAE", "RMSE", "RAE", "RRSE", "Coverage",
-          "Region size", "TP rate", "FP rate", "Precision", "Recall", "F-measure",
+          "Region size", "TP rate", "FP rate", "Precision", "Recall", "BalAcc", "F-measure",
           "MCC", "ROC area", "PRC area"};
 
   /**
@@ -3022,6 +3022,7 @@ public class Evaluation implements Summarizable, RevisionHandler, Serializable {
           boolean displayCorrect = m_metricsToDisplay.contains("correct");
           boolean displayIncorrect = m_metricsToDisplay.contains("incorrect");
           boolean displayKappa = m_metricsToDisplay.contains("kappa");
+          boolean displayaBalAcc = m_metricsToDisplay.contains("abalacc");
           boolean displayTotalCost = m_metricsToDisplay.contains("total cost");
           boolean displayAverageCost =
             m_metricsToDisplay.contains("average cost");
@@ -3040,6 +3041,10 @@ public class Evaluation implements Summarizable, RevisionHandler, Serializable {
             text.append("Kappa statistic                    ");
             text.append(Utils.doubleToString(kappa(), 12, 4) + "\n");
           }
+          if (displayaBalAcc) {
+            text.append("adjusted Balanced Accuracy         ");
+            text.append(Utils.doubleToString(adjustedBalancedAccuracy(), 12, 4) + "\n");
+            }
 
           if (m_CostMatrix != null) {
             if (displayTotalCost) {
@@ -3363,7 +3368,8 @@ public class Evaluation implements Summarizable, RevisionHandler, Serializable {
     boolean displayTP = m_metricsToDisplay.contains("tp rate");
     boolean displayFP = m_metricsToDisplay.contains("fp rate");
     boolean displayP = m_metricsToDisplay.contains("precision");
-    boolean displayR = m_metricsToDisplay.contains("recall");
+//    boolean displayR = m_metricsToDisplay.contains("recall");
+    boolean displayBA = m_metricsToDisplay.contains("balacc");
     boolean displayFM = m_metricsToDisplay.contains("f-measure");
     boolean displayMCC = m_metricsToDisplay.contains("mcc");
     boolean displayROC = m_metricsToDisplay.contains("roc area");
@@ -3372,7 +3378,7 @@ public class Evaluation implements Summarizable, RevisionHandler, Serializable {
     StringBuffer text =
       new StringBuffer(title + "\n                 "
         + (displayTP ? "TP Rate  " : "") + (displayFP ? "FP Rate  " : "")
-        + (displayP ? "Precision  " : "") + (displayR ? "Recall   " : "")
+        + (displayP ? "Precision  " : "") + (displayBA ? "BalAcc   " : "") // (displayR ? "Recall   " : "")
         + (displayFM ? "F-Measure  " : "") + (displayMCC ? "MCC      " : "")
         + (displayROC ? "ROC Area  " : "") + (displayPRC ? "PRC Area  " : ""));
 
@@ -3423,13 +3429,21 @@ public class Evaluation implements Summarizable, RevisionHandler, Serializable {
           text.append(String.format("%-11.3f", precision(i)));
         }
       }
-      if (displayR) {
-        double r = recall(i);
-        if (Utils.isMissingValue(r)) {
-          text.append("?        ");
-        } else {
-          text.append(String.format("%-9.3f", recall(i)));
-        }
+//      if (displayR) {
+//        double r = recall(i);
+//        if (Utils.isMissingValue(r)) {
+//          text.append("?        ");
+//        } else {
+//          text.append(String.format("%-9.3f", recall(i)));
+//        }
+//      }
+      if (displayBA) {
+    	  double ba = balancedAccuracy(i);
+    	  if (Utils.isMissingValue(ba)) {
+    		  text.append("?        ");
+    	  } else {
+    		  text.append(String.format("%-9.3f", ba));
+    	  }
       }
       if (displayFM) {
         double fm = fMeasure(i);
@@ -3522,13 +3536,21 @@ public class Evaluation implements Summarizable, RevisionHandler, Serializable {
         text.append(String.format("%-11.3f", wp));
       }
     }
-    if (displayR) {
-      double wr = weightedRecall();
-      if (Utils.isMissingValue(wr)) {
-        text.append("?        ");
-      } else {
-        text.append(String.format("%-9.3f", wr));
-      }
+//    if (displayR) {
+//      double wr = weightedRecall();
+//      if (Utils.isMissingValue(wr)) {
+//        text.append("?        ");
+//      } else {
+//        text.append(String.format("%-9.3f", wr));
+//      }
+//    }
+    if (displayBA) {
+    	double wba = weightedBalancedAccuracy();
+    	if (Utils.isMissingValue(wba)) {
+    		text.append("?        ");
+    	} else {
+    		text.append(String.format("%-9.3f", wba));
+    	}
     }
     if (displayFM) {
       double wf = weightedFMeasure();
@@ -4333,6 +4355,30 @@ public class Evaluation implements Summarizable, RevisionHandler, Serializable {
   public double balancedAccuracy(int classIndex) {
     return (double)0.5 * ( truePositiveRate(classIndex) + trueNegativeRate(classIndex) );
   }
+
+  /**
+   * Calculates the weighted (by class size) balanced accuracy. Unclassified instances are not
+   * included in the calculation.
+   *
+   * Unclassified instances are not included in the calculation.
+   *
+   * @return the weighted balanced accuracy.
+   */
+  public double weightedBalancedAccuracy() {
+
+	    double[] classCounts = trueClassCounts();
+	    double balAccTotal = 0;
+	    for (int i = 0; i < m_NumClasses; i++) {
+	      if (classCounts[i] > 0) { // If TNR is NaN, we want the sum to also be NaN if count > 0
+	        balAccTotal += (truePositiveRate(i, classCounts[i]) + 
+	        				trueNegativeRate(i, numClassified() - classCounts[i])) * 
+	        					classCounts[i] * 0.5;
+	      }
+	    }
+
+	    return balAccTotal / numClassified();
+	  }
+
 
   /**
    * Calculate the adjusted balanced accuracy as the macro-average of
