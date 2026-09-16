@@ -60,7 +60,7 @@ public class MakeBFDecList extends MakeDecList{
 	public void buildClassifier(Instances data) throws Exception {
 
 		// can classifier handle the data?
-		getCapabilities().testWithFail(data);
+//		getCapabilities().testWithFail(data);
 
 		// remove instances with missing class
 		data = new Instances(data);

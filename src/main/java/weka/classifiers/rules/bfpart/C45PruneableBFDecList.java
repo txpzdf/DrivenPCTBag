@@ -132,10 +132,10 @@ public class C45PruneableBFDecList extends C45PruneableDecList{
 							entropy = 0;
 
 							for (j = 0; j < localModel().distribution().numClasses(); j++) {
-								entropy -= m_splitCrit.logFunc(localModel().distribution().
+								entropy -= m_splitCrit.lnFunc(localModel().distribution().
 										perClassPerBag(i,j));
 							}
-							entropy += m_splitCrit.logFunc(localModel().distribution().
+							entropy += m_splitCrit.lnFunc(localModel().distribution().
 									perBag(i));
 							entropy /= localModel().distribution().perBag(i);
 
@@ -148,10 +148,10 @@ public class C45PruneableBFDecList extends C45PruneableDecList{
 						entropy = 0;	
 
 						for (j = 0; j < localModel().distribution().numClasses(); j++) {
-							entropy -= m_splitCrit.logFunc(localModel().distribution().
+							entropy -= m_splitCrit.lnFunc(localModel().distribution().
 									perClassPerBag(i,j));
 						}
-						entropy += m_splitCrit.logFunc(localModel().distribution().
+						entropy += m_splitCrit.lnFunc(localModel().distribution().
 								perBag(i));
 						entropy /= localModel().distribution().perBag(i);
 
