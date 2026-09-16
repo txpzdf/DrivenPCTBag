@@ -48,16 +48,16 @@ public class MakeDecList implements Serializable, RevisionHandler {
   private static final long serialVersionUID = -1427481323245079123L;
 
   /** Vector storing the rules. */
-  private Vector<ClassifierDecList> theRules;
+  protected Vector<ClassifierDecList> theRules;
 
   /** The confidence for C45-type pruning. */
-  private double CF = 0.25f;
+  protected double CF = 0.25f;
 
   /** Minimum number of objects */
-  private final int minNumObj;
+  protected final int minNumObj;
 
   /** The model selection method. */
-  private final ModelSelection toSelectModeL;
+  protected final ModelSelection toSelectModeL;
 
   /**
    * How many subsets of equal size? One used for pruning, the rest for

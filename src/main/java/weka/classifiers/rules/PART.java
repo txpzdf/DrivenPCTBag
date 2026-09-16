@@ -142,34 +142,34 @@ public class PART extends AbstractClassifier implements OptionHandler,
   static final long serialVersionUID = 8121455039782598361L;
 
   /** The decision list */
-  private MakeDecList m_root;
+  protected MakeDecList m_root;
 
   /** Confidence level */
-  private float m_CF = 0.25f;
+  protected float m_CF = 0.25f;
 
   /** Minimum number of objects */
   private int m_minNumObj = 2;
 
   /** Use MDL correction? */
-  private boolean m_useMDLcorrection = true;
+  protected boolean m_useMDLcorrection = true;
 
   /** Use reduced error pruning? */
-  private boolean m_reducedErrorPruning = false;
+  protected boolean m_reducedErrorPruning = false;
 
   /** Number of folds for reduced error pruning. */
   private int m_numFolds = 3;
 
   /** Binary splits on nominal attributes? */
-  private boolean m_binarySplits = false;
+  protected boolean m_binarySplits = false;
 
   /** Generate unpruned list? */
-  private boolean m_unpruned = false;
+  protected boolean m_unpruned = false;
 
   /** The seed for random number generation. */
   private int m_Seed = 1;
 
   /** Do not relocate split point to actual data value */
-  private boolean m_doNotMakeSplitPointActualValue;
+  protected boolean m_doNotMakeSplitPointActualValue;
 
   /**
    * Returns a string describing classifier

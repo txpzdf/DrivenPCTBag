@@ -59,10 +59,10 @@ public class ClassifierDecList implements Serializable, RevisionHandler {
   protected ClassifierSplitModel m_localModel;
 
   /** References to sons. */
-  protected ClassifierDecList[] m_sons;
+  public ClassifierDecList[] m_sons;
 
   /** True if node is leaf. */
-  protected boolean m_isLeaf;
+  public boolean m_isLeaf;
 
   /** True if node is empty. */
   protected boolean m_isEmpty;
@@ -322,7 +322,7 @@ public class ClassifierDecList implements Serializable, RevisionHandler {
   /**
    * Choose last index (ie. choose rule).
    */
-  public final int chooseLastIndex() {
+  public int chooseLastIndex() {
 
     int minIndex = 0;
     double estimated, min = Double.MAX_VALUE;

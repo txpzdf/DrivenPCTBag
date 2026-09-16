@@ -42,7 +42,7 @@ public class C45PruneableDecList extends ClassifierDecList {
   private static final long serialVersionUID = -2757684345218324559L;
 
   /** CF */
-  private double CF = 0.25;
+  protected double CF = 0.25;
 
   /**
    * Constructor for pruneable tree structure. Stores reference to associated
