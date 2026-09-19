@@ -738,6 +738,49 @@ public class LMTNode extends LogisticBase {
   }
 
   /**
+   * Returns the average length of all the branches from root to leaf.
+   * If weighted is true, takes into account the proportion of instances fallen into each leaf
+   * 
+   * @return the average length of all the branches
+   */
+  public double averageBranchesLength(boolean weighted) {
+
+	  if (m_isLeaf)
+		  return (double)0.0;
+	  else {
+		  double rootSize = m_numInstances; 
+		  double sum = sumBranchesLength(weighted, 0, (double)0.0, rootSize);
+		  if (weighted)
+			  return sum;
+		  else
+			  return sum / numLeaves();
+	  }
+  }
+
+  /**
+   * Returns the sum of the length of all the branches from root to leaf.
+   * If weighted is true, takes into account the proportion of instances fallen into each leaf
+   * 
+   * @return the sum of then length of all the branches
+   */
+  public double sumBranchesLength(boolean weighted, int partialLength, double partialSum, double rootSize) {
+
+	  if (m_isLeaf) {
+		  if (weighted) {
+			  double leafSize = m_numInstances; 
+			  return ((leafSize / rootSize) * partialLength) + partialSum;
+		  } else
+			  return partialLength + partialSum;
+	  }
+	  else {
+		  double previousSum = partialSum;
+		  for (LMTNode m_Successor : m_sons)
+			  previousSum = m_Successor.sumBranchesLength(weighted, partialLength + 1, previousSum, rootSize);
+		  return previousSum;
+	  }
+  }
+
+  /**
    * Returns a description of the logistic model tree (tree structure and
    * logistic models)
    * 
@@ -745,27 +788,32 @@ public class LMTNode extends LogisticBase {
    */
   @Override
   public String toString() {
-    // assign numbers to logistic regression functions at leaves
-    assignLeafModelNumbers(0);
-    try {
-      StringBuffer text = new StringBuffer();
+	  // assign numbers to logistic regression functions at leaves
+	  assignLeafModelNumbers(0);
+	  try {
+		  StringBuffer text = new StringBuffer();
 
-      if (m_isLeaf) {
-        text.append(": ");
-        text.append("LM_" + m_leafModelNum + ":" + getModelParameters());
-      } else {
-        dumpTree(0, text);
-      }
-      text.append("\n\nNumber of Leaves  : \t" + numLeaves() + "\n");
-      text.append("\nSize of the Tree : \t" + numNodes() + "\n");
+		  if (m_isLeaf) {
+			  text.append(": ");
+			  text.append("LM_" + m_leafModelNum + ":" + getModelParameters());
+		  } else {
+			  dumpTree(0, text);
+		  }
+		  text.append("\n\nNumber of Leaves  : \t" + numLeaves() + "\n");
+		  text.append("\nSize of the Tree : \t" + numNodes() + "\n");
+		  text.append("=> Number of inner nodes : \t" + getNumInnerNodes() + "\n");
+		  text.append("\nAverage length of branches : \t" + 
+				  Utils.roundDouble(averageBranchesLength(false),2) + "\n");
+		  text.append("\nAverage length of Branches weighted by leaves size : \t" + 
+				  Utils.roundDouble(averageBranchesLength(true),2) + "\n");
 
-      // This prints logistic models after the tree, comment out if only tree
-      // should be printed
-      text.append(modelsToString());
-      return text.toString();
-    } catch (Exception e) {
-      return "Can't print logistic model tree";
-    }
+		  // This prints logistic models after the tree, comment out if only tree
+		  // should be printed
+		  text.append(modelsToString());
+		  return text.toString();
+	  } catch (Exception e) {
+		  return "Can't print logistic model tree";
+	  }
 
   }
 

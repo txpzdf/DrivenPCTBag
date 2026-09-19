@@ -707,17 +707,53 @@ public class LMT extends AbstractClassifier implements OptionHandler,
   }
 
   /**
+   * Returns the number of internal nodes
+   * (those that give the explanation of the classification)
+   * 
+   * @return the number of internal nodes
+   */
+  public double measureNumInnerNodes() {
+	  return m_tree.getNumInnerNodes();
+  }
+
+  /**
+   * Returns the average length of the explanation of the classification
+   * (as the average length of all the branches from root to leaf) 
+   * 
+   * @return the average length of the explanation
+   */
+  public double measureExplanationLength() {
+	  return m_tree.averageBranchesLength(false);
+  }
+
+  /**
+   * Returns the weighted length of the explanation of the classification
+   * (as the average length of all the branches from root to leaf)
+   * taking into account the proportion of instances fallen into each leaf
+   * 
+   * @return the weighted length of the explanation
+   */
+  public double measureWeightedExplanationLength() {
+	  return m_tree.averageBranchesLength(true);
+  }
+
+  /**
    * Returns an enumeration of the additional measure names
    * 
    * @return an enumeration of the measure names
    */
   @Override
   public Enumeration<String> enumerateMeasures() {
-    Vector<String> newVector = new Vector<String>(2);
-    newVector.addElement("measureTreeSize");
-    newVector.addElement("measureNumLeaves");
+	  Vector<String> newVector = new Vector<String>(6);
+	  newVector.addElement("measureTreeSize");
+	  newVector.addElement("measureNumLeaves");
+	  // Added for compatibility reasons
+	  newVector.addElement("measureNumRules");
+	  newVector.addElement("measureNumInnerNodes");
+	  newVector.addElement("measureExplanationLength");
+	  newVector.addElement("measureWeightedExplanationLength");
 
-    return newVector.elements();
+	  return newVector.elements();
   }
 
   /**
@@ -729,14 +765,23 @@ public class LMT extends AbstractClassifier implements OptionHandler,
    */
   @Override
   public double getMeasure(String additionalMeasureName) {
-    if (additionalMeasureName.compareToIgnoreCase("measureTreeSize") == 0) {
-      return measureTreeSize();
-    } else if (additionalMeasureName.compareToIgnoreCase("measureNumLeaves") == 0) {
-      return measureNumLeaves();
-    } else {
-      throw new IllegalArgumentException(additionalMeasureName
-        + " not supported (LMT)");
-    }
+	  if (additionalMeasureName.compareToIgnoreCase("measureTreeSize") == 0) {
+		  return measureTreeSize();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureNumLeaves") == 0) {
+		  return measureNumLeaves();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureNumRules") == 0) {
+		  // Added for compatibility reasons
+		  return measureNumLeaves();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureNumInnerNodes") == 0) {
+		  return measureNumInnerNodes();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureExplanationLength") == 0) {
+		  return measureExplanationLength();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureWeightedExplanationLength") == 0) {
+		  return measureWeightedExplanationLength();
+	  } else {
+		  throw new IllegalArgumentException(additionalMeasureName
+				  + " not supported (LMT)");
+	  }
   }
 
   /**
