@@ -232,6 +232,9 @@ public class JRip extends AbstractClassifier implements
   /** The RuleStats for the ruleset of each class value */
   private ArrayList<RuleStats> m_RulesetStats;
 
+  /** The number of instances of the training data */
+  private int m_numInstances;
+
   /**
    * Returns a string describing classifier
    * 
@@ -514,15 +517,115 @@ public class JRip extends AbstractClassifier implements
   }
 
   /**
+   * Returns the number of rules
+   * 
+   * @return the number of rules
+   */
+  public double measureNumRules() {
+	  return m_Ruleset.size();
+  }
+
+  /**
+   * Returns the number of leaves
+   * (Added for compatibility reasons)
+   * 
+   * @return the number of leaves
+   */
+  public double measureNumLeaves() {
+	  return m_Ruleset.size();
+  }
+  
+  /**
+   * Outputs the number of conditions among all the rules in the classifier.
+   */
+  public int numConditions() {
+	  
+	  int sum = 0;
+	  for (int i = 0; i < m_Ruleset.size(); i++) {
+	      sum += ((RipperRule)m_Ruleset.get(i)).size();
+	  }
+	  return sum;
+  }
+
+  /**
+   * Outputs the number of conditions among all the rules in the classifier.
+   * taking into account the proportion of instances fallen into each leaf
+   */
+  public double numConditionsWeighted() {
+
+	  double sum = (double)0.0;
+	  int rootSize = m_numInstances;
+
+	  for (int i = 0; i < m_RulesetStats.size(); i++){
+		  RuleStats rs = m_RulesetStats.get(i);
+		  ArrayList<Rule> rules = rs.getRuleset();
+		  for (int k = 0; k < rules.size(); k++) {
+			  double[] simStats = rs.getSimpleStats(k);
+			  double numConditions = ((RipperRule)rules.get(k)).size();
+			  sum += (simStats[0] / rootSize) * numConditions;	  
+		  }
+	  }
+	  return sum;
+  }
+
+  /**
+   * Returns the size of the tree (of the rules set)
+   * (Added for compatibility reasons)
+   * 
+   * @return the size of the tree
+   */
+  public double measureTreeSize() {
+	  // one rule = one node + number of its conditions
+	  return m_Ruleset.size() + numConditions();
+  }
+
+  /**
+   * Returns the number of internal nodes
+   * (those that give the explanation of the classification)
+   * 
+   * @return the number of internal nodes
+   */
+  public double measureNumInnerNodes() {
+	  return numConditions();
+  }
+
+  /**
+   * Returns the average length of the explanation of the classification
+   * (as the average length of all the branches from root to leaf) 
+   * 
+   * @return the average length of the explanation
+   */
+  public double measureExplanationLength() {
+	  return numConditions() / (double)m_Ruleset.size();
+  }
+
+  /**
+   * Returns the weighted length of the explanation of the classification
+   * (as the average length of all the branches from root to leaf)
+   * taking into account the proportion of instances fallen into each leaf
+   * 
+   * @return the weighted length of the explanation
+   */
+  public double measureWeightedExplanationLength() {
+	  return numConditionsWeighted();
+  }
+
+  /**
    * Returns an enumeration of the additional measure names
    * 
    * @return an enumeration of the measure names
    */
   @Override
   public Enumeration<String> enumerateMeasures() {
-    Vector<String> newVector = new Vector<String>(1);
-    newVector.add("measureNumRules");
-    return newVector.elements();
+	  Vector<String> newVector = new Vector<String>(6);
+	  newVector.add("measureNumRules");
+	  // Added for compatibility reasons
+	  newVector.addElement("measureNumLeaves");
+	  newVector.addElement("measureTreeSize");
+	  newVector.addElement("measureNumInnerNodes");
+	  newVector.addElement("measureExplanationLength");
+	  newVector.addElement("measureWeightedExplanationLength");
+	  return newVector.elements();
   }
 
   /**
@@ -534,12 +637,23 @@ public class JRip extends AbstractClassifier implements
    */
   @Override
   public double getMeasure(String additionalMeasureName) {
-    if (additionalMeasureName.compareToIgnoreCase("measureNumRules") == 0) {
-      return m_Ruleset.size();
-    } else {
-      throw new IllegalArgumentException(additionalMeasureName
-        + " not supported (RIPPER)");
-    }
+	  if (additionalMeasureName.compareToIgnoreCase("measureNumRules") == 0) {
+		  return measureNumRules();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureNumLeaves") == 0) {
+		  // Added for compatibility reasons
+		  return measureNumLeaves();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureTreeSize") == 0) {
+		  return measureTreeSize();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureNumInnerNodes") == 0) {
+		  return measureNumInnerNodes();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureExplanationLength") == 0) {
+		  return measureExplanationLength();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureWeightedExplanationLength") == 0) {
+		  return measureWeightedExplanationLength();
+	  } else {
+		  throw new IllegalArgumentException(additionalMeasureName
+				  + " not supported (RIPPER)");
+	  }
   }
 
   /**
@@ -1689,6 +1803,7 @@ public class JRip extends AbstractClassifier implements
     m_Ruleset = new ArrayList<Rule>();
     m_RulesetStats = new ArrayList<RuleStats>();
     m_Distributions = new ArrayList<double[]>();
+    m_numInstances = data.numInstances();
 
     // Sort by classes frequency
     double[] orderedClasses = ((ClassOrder) m_Filter).getClassCounts();
@@ -2268,6 +2383,12 @@ public class JRip extends AbstractClassifier implements
       }
     }
     sb.append("\nNumber of Rules : " + m_Ruleset.size() + "\n");
+    
+	sb.append("=> Number of inner nodes : \t" + numConditions() + "\n");
+    sb.append("\nAverage length of branches : \t" + 
+    		Utils.roundDouble(numConditions() / (double)m_Ruleset.size(),2) + "\n");
+    sb.append("\nAverage length of Branches weighted by leaves size : \t" + 
+    		Utils.roundDouble(numConditionsWeighted(),2) + "\n");
     return sb.toString();
   }
 
