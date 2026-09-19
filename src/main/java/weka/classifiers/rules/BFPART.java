@@ -180,7 +180,21 @@ public class BFPART extends PART{
 			((C45ModelSelection)modSelection).cleanup();
 		}
 	}
-	
+
+	/**
+	 * Returns a description of the classifier
+	 * 
+	 * @return a string representation of the classifier
+	 */
+	@Override
+	public String toString() {
+
+		if (m_root == null) {
+			return "No classifier built";
+		}
+		return "BFPART decision list\n------------------\n\n" + m_root.toString();
+	}
+
 	public static void main(String[] args){
 		runClassifier(new BFPART(), args);
 	}

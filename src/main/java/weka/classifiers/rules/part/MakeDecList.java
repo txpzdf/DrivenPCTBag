@@ -191,6 +191,11 @@ public class MakeDecList implements Serializable, RevisionHandler {
       text.append(theRules.elementAt(i) + "\n");
     }
     text.append("Number of Rules  : \t" + theRules.size() + "\n");
+	text.append("=> Number of inner nodes : \t" + numConditions(false) + "\n");
+    text.append("\nAverage length of branches : \t" + 
+    		Utils.roundDouble(averageBranchesLength(false),2) + "\n");
+    text.append("\nAverage length of Branches weighted by leaves size : \t" + 
+    		Utils.roundDouble(averageBranchesLength(true),2) + "\n");
 
     return text.toString();
   }
@@ -253,6 +258,33 @@ public class MakeDecList implements Serializable, RevisionHandler {
   public int numRules() {
 
     return theRules.size();
+  }
+
+  /**
+   * Outputs the number of conditions among all the rules in the classifier.
+   * If weighted is true, takes into account the proportion of instances fallen into each leaf
+   */
+  public double numConditions(boolean weighted) {
+	  
+	  double sum = (double)0.0;
+	  double rootSize = theRules.elementAt(0).localModel().distribution().total(); 
+	  for (int i = 0; i < theRules.size(); i++)
+	      sum += theRules.elementAt(i).numConditions(weighted, rootSize);	  
+	  return sum;
+  }
+
+  /**
+   * Returns the average length of all the branches (rules) from root to leaf.
+   * If weighted is true, takes into account the proportion of instances fallen into each leaf
+   * 
+   * @return the average length of all the branches
+   */
+  public double averageBranchesLength(boolean weighted) {
+
+	  if (weighted)
+		  return numConditions(weighted);
+	  else
+		  return numConditions(weighted) / numRules();
   }
 
   /**

@@ -169,6 +169,11 @@ public class MakeUnPARTDecList implements Serializable, CapabilitiesHandler,
             text.append(theRules.elementAt(i) + "\n");
         }
         text.append("Number of Rules  : \t" + theRules.size() + "\n");
+    	text.append("=> Number of inner nodes : \t" + numConditions(false) + "\n");
+        text.append("\nAverage length of branches : \t" + 
+        		Utils.roundDouble(averageBranchesLength(false),2) + "\n");
+        text.append("\nAverage length of Branches weighted by leaves size : \t" + 
+        		Utils.roundDouble(averageBranchesLength(true),2) + "\n");
 
         return text.toString();
     }

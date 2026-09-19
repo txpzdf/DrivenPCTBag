@@ -269,6 +269,30 @@ public class ClassifierDecList implements Serializable, RevisionHandler {
   }
 
   /**
+   * Outputs the number of conditions of the rule.
+   * If weighted is true, takes into account the proportion of instances fallen into each leaf
+   */
+  public double numConditions(boolean weighted, double rootSize) {
+	  return countConditions(weighted, 0, rootSize);
+  }
+
+  /**
+   * Counts the number of conditions of the rule.
+   * If weighted is true, takes into account the proportion of instances fallen into each leaf
+   */
+  public double countConditions(boolean weighted, int partialCount, double rootSize) {
+	  if (m_isLeaf) {
+		  if (weighted) {
+			  double leafSize = m_localModel.distribution().total(); 
+			  return ((leafSize / rootSize) * partialCount);
+		  } else
+			  return partialCount;
+	  }
+	  else
+		  return m_sons[indeX].countConditions(weighted, partialCount + 1, rootSize);
+  }
+
+  /**
    * Returns a newly created tree.
    * 
    * @exception Exception if something goes wrong

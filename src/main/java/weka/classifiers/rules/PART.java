@@ -583,7 +583,59 @@ public class PART extends AbstractClassifier implements OptionHandler,
    * @return the number of rules
    */
   public double measureNumRules() {
-    return m_root.numRules();
+	  return m_root.numRules();
+  }
+
+  /**
+   * Returns the number of leaves
+   * (Added for compatibility reasons)
+   * 
+   * @return the number of leaves
+   */
+  public double measureNumLeaves() {
+	  return m_root.numRules();
+  }
+
+  /**
+   * Returns the size of the tree (of the rules set)
+   * (Added for compatibility reasons)
+   * 
+   * @return the size of the tree
+   */
+  public double measureTreeSize() {
+	  // one rule = one node + number of its conditions
+	  return m_root.numRules() + m_root.numConditions(false);
+  }
+
+  /**
+   * Returns the number of internal nodes
+   * (those that give the explanation of the classification)
+   * 
+   * @return the number of internal nodes
+   */
+  public double measureNumInnerNodes() {
+	  return m_root.numConditions(false);
+  }
+
+  /**
+   * Returns the average length of the explanation of the classification
+   * (as the average length of all the branches from root to leaf) 
+   * 
+   * @return the average length of the explanation
+   */
+  public double measureExplanationLength() {
+	  return m_root.averageBranchesLength(false);
+  }
+
+  /**
+   * Returns the weighted length of the explanation of the classification
+   * (as the average length of all the branches from root to leaf)
+   * taking into account the proportion of instances fallen into each leaf
+   * 
+   * @return the weighted length of the explanation
+   */
+  public double measureWeightedExplanationLength() {
+	  return m_root.averageBranchesLength(true);
   }
 
   /**
@@ -593,8 +645,13 @@ public class PART extends AbstractClassifier implements OptionHandler,
    */
   @Override
   public Enumeration<String> enumerateMeasures() {
-    Vector<String> newVector = new Vector<String>(1);
+    Vector<String> newVector = new Vector<String>(6);
+    newVector.addElement("measureTreeSize");
+    newVector.addElement("measureNumLeaves");
     newVector.addElement("measureNumRules");
+    newVector.addElement("measureNumInnerNodes");
+    newVector.addElement("measureExplanationLength");
+    newVector.addElement("measureWeightedExplanationLength");
     return newVector.elements();
   }
 
@@ -607,8 +664,18 @@ public class PART extends AbstractClassifier implements OptionHandler,
    */
   @Override
   public double getMeasure(String additionalMeasureName) {
-    if (additionalMeasureName.compareToIgnoreCase("measureNumRules") == 0) {
-      return measureNumRules();
+	  if (additionalMeasureName.compareToIgnoreCase("measureNumRules") == 0) {
+		  return measureNumRules();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureTreeSize") == 0) {
+		  return measureTreeSize();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureNumLeaves") == 0) {
+		  return measureNumLeaves();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureNumInnerNodes") == 0) {
+		  return measureNumInnerNodes();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureExplanationLength") == 0) {
+		  return measureExplanationLength();
+	  } else if (additionalMeasureName.compareToIgnoreCase("measureWeightedExplanationLength") == 0) {
+		  return measureWeightedExplanationLength();
     } else {
       throw new IllegalArgumentException(additionalMeasureName
         + " not supported (PART)");

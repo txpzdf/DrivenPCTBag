@@ -52,7 +52,7 @@ import weka.core.Capabilities.Capability;
  * <br/>
  * For more information, see:<br/>
  * <br/>
- * Igor Ibarguren and Jesús M. Pérez and Javier Muguerza and Ibai Gurrutxaga and Olatz Arbelaitz:
+ * Igor Ibarguren and Jesï¿½s M. Pï¿½rez and Javier Muguerza and Ibai Gurrutxaga and Olatz Arbelaitz:
  * UnPART: PART without the 'partial' condition of it.
  * Submitted to Information Sciences,
  * 2017.
@@ -454,6 +454,16 @@ public class UnPART extends AbstractClassifier implements OptionHandler,
     }
 
     /**
+     * Returns the number of internal nodes
+     * (those that give the explanation of the classification)
+     * 
+     * @return the number of internal nodes
+     */
+    public double measureNumInnerNodes() {
+  	  return m_root.numConditions(false);
+    }
+
+    /**
      * Returns the average length of the explanation of the classification
      * (as the average length of all the branches from root to leaf)
      *
@@ -475,10 +485,11 @@ public class UnPART extends AbstractClassifier implements OptionHandler,
     }
     @Override
     public Enumeration<String> enumerateMeasures() {
-        Vector<String> newVector = new Vector<String>(1);
+        Vector<String> newVector = new Vector<String>(6);
         newVector.addElement("measureNumRules");
         newVector.addElement("measureNumLeaves");
         newVector.addElement("measureTreeSize");
+        newVector.addElement("measureNumInnerNodes");
         newVector.addElement("measureExplanationLength");
         newVector.addElement("measureWeightedExplanationLength");
         return newVector.elements();
@@ -493,21 +504,23 @@ public class UnPART extends AbstractClassifier implements OptionHandler,
      */
     @Override
     public double getMeasure(String additionalMeasureName) {
-        if (additionalMeasureName.compareToIgnoreCase("measureNumRules") == 0) {
-            return measureNumRules();
-        } else if (additionalMeasureName.compareToIgnoreCase("measureNumLeaves") == 0) {
-            // Added for compatibility reasons
-            return measureNumLeaves();
-        } else if (additionalMeasureName.compareToIgnoreCase("measureTreeSize") == 0) {
-            return measureTreeSize();
-        } else if (additionalMeasureName.compareToIgnoreCase("measureExplanationLength") == 0) {
-            return measureExplanationLength();
-        } else if (additionalMeasureName.compareToIgnoreCase("measureWeightedExplanationLength") == 0) {
-            return measureWeightedExplanationLength();
-        } else {
-            throw new IllegalArgumentException(additionalMeasureName
-                    + " not supported (PART)");
-        }
+    	if (additionalMeasureName.compareToIgnoreCase("measureNumRules") == 0) {
+    		return measureNumRules();
+    	} else if (additionalMeasureName.compareToIgnoreCase("measureNumLeaves") == 0) {
+    		// Added for compatibility reasons
+    		return measureNumLeaves();
+    	} else if (additionalMeasureName.compareToIgnoreCase("measureTreeSize") == 0) {
+    		return measureTreeSize();
+    	} else if (additionalMeasureName.compareToIgnoreCase("measureNumInnerNodes") == 0) {
+    		return measureNumInnerNodes();
+    	} else if (additionalMeasureName.compareToIgnoreCase("measureExplanationLength") == 0) {
+    		return measureExplanationLength();
+    	} else if (additionalMeasureName.compareToIgnoreCase("measureWeightedExplanationLength") == 0) {
+    		return measureWeightedExplanationLength();
+    	} else {
+    		throw new IllegalArgumentException(additionalMeasureName
+    				+ " not supported (PART)");
+    	}
     }
 
     /**
