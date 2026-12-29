@@ -63,12 +63,12 @@ import weka.core.TechnicalInformation.Type;
 /**
 <!-- globalinfo-start -->
  * Class for generating a Partially Consolidated Tree-Bagging (PCTBagging) multiple classifier.<br/>
- * Allows building a classifier between a single consolidated tree (100%), based on J48Consolidated,
+ * <p>Allows building a classifier between a single consolidated tree (100%), based on J48Consolidated,
  * and a bagging (0%), according to the given consolidation percent. The objective is to build a classifier
  * with high discriminative capability, such as Multiple Classifier Systems (MCS), in this case Bagging,
- * while preserving interpretability through the consolidated partial tree generated in the initial phase.<p/>
+ * while preserving interpretability through the consolidated partial tree generated in the initial phase.</p>
  * 
- * Originally, the only parameter in PCTBagging was the consolidation percentage, defining the proportion 
+ * <p>Originally, the only parameter in PCTBagging was the consolidation percentage, defining the proportion 
  * of internal nodes to retain from the whole consolidated tree relative to its total node count. The process
  * was as follows: First, the complete consolidated tree is built, and its internal nodes are counted. 
  * The exact number of nodes to preserve is then derived from the consolidation percentage. Starting at the root, 
@@ -76,9 +76,9 @@ import weka.core.TechnicalInformation.Type;
  * current subtree, ensuring top-down hierarchical integrity. All non-selected nodes are then collapsed, 
  * yielding a partially retained consolidated tree, which will provide the interpretable component of the 
  * final classifier. From this point onward, all trees associated with the sample set are developed 
- * independently, following the standard Bagging procedure.<p/>
+ * independently, following the standard Bagging procedure.</p>
  * 
- * In this revised version of PCTBagging, we focused on practical improvements to the algorithm's implementation.
+ * <p>In this revised version of PCTBagging, we focused on practical improvements to the algorithm's implementation.
  * Specifically, we enabled users to directly specify the exact number of internal nodes to retain in the 
  * partially consolidated tree. Unlike the original approach (which required full tree construction before 
  * node selection) the enhanced implementation terminates the consolidation process immediately when the 
@@ -86,56 +86,56 @@ import weka.core.TechnicalInformation.Type;
  * the requested number of explanatory internal nodes (which form the interpretable component) is typically very low.
  * However, we have kept the possibility to indicate the number of consolidated nodes of the partial tree relative 
  * to the final size of the fully developed tree, as a percentage, and let the user decide how to specify it through 
- * a parameter.<p/>
+ * a parameter.</p>
  * 
- * This iterative (non-recursive) implementation introduces a predefined node-selection criterion as a configurable 
+ * <p>This iterative (non-recursive) implementation introduces a predefined node-selection criterion as a configurable 
  * parameter. While the original approach used node size (Size), this version allows specifying one of seven possible 
  * criteria (including Size) prior to execution. The chosen criterion guides the order in which nodes are expanded 
  * during partial tree construction, directly influencing both the tree's final structure and, consequently, the 
  * classifier's explanatory capacity and discriminative performance. The text-mode tree display in Weka Explorer
  * now annotates each internal node with its development sequence number (e.g., [3]), indicating the exact order 
  * in which the node was expanded during partial consolidated tree construction, as determined by the active selection 
- * criterion.<p/>
+ * criterion.</p>
  *  
- * For non-topological criteria (Size, Gain Ratio variants), users may select one of two heuristic search algorithms 
- * via a dedicated parameter:<p/>
- * · Best-first: Evaluates all remaining expandable nodes at each step, selecting the globally optimal candidate based 
- *   on the chosen metric (the one used in the original version to choose the nodes to keep in the partial tree.)<p/>
- * · Hill climbing: Restricts selection to the immediate child nodes of the most recently expanded node, prioritizing 
- *   depth-first progression.<p/>
+ * <p>For non-topological criteria (Size, Gain Ratio variants), users may select one of two heuristic search algorithms 
+ * via a dedicated parameter:</p>
+ * <p>· Best-first: Evaluates all remaining expandable nodes at each step, selecting the globally optimal candidate based 
+ *   on the chosen metric (the one used in the original version to choose the nodes to keep in the partial tree.)</p>
+ * <p>· Hill climbing: Restricts selection to the immediate child nodes of the most recently expanded node, prioritizing 
+ *   depth-first progression.</p>
  *   
- * We introduce a new pruning parameter, pruneBaseTreesWithoutPreservingConsolidatedStructure, which modifies the 
+ * <p>We introduce a new pruning parameter, pruneBaseTreesWithoutPreservingConsolidatedStructure, which modifies the 
  * treatment of Bagging-associated trees after partial consolidated tree construction. When enabled, base trees are 
  * pruned independently from their roots without structural alignment to the consolidated tree (unlike the original 
  * approach where pruning preserved the consolidated structure). In addition, it counts how many base trees in the 
  * final Bagging set retained that node during independent pruning, and then calculates the percentage it represents 
  * of the total set size (e.g. [Str: 75%]). These annotations appear in the text-mode representation of the tree in 
- * the ‘Classifier output’ panel of Weka Explorer.<p/>
+ * the ‘Classifier output’ panel of Weka Explorer.</p>
  * 
- * Finally, to enable comprehensive evaluation of the enhanced PCTBagging algorithm, we have implemented four 
+ * <p>Finally, to enable comprehensive evaluation of the enhanced PCTBagging algorithm, we have implemented four 
  * categories of performance measures in WEKA's Experimenter: timing diagnostics, tree structure analysis, ensemble 
- * aggregation statistics, and structure preservation metrics.<p/>
+ * aggregation statistics, and structure preservation metrics.</p>
  * 
- * · Timing Measures: The implementation extends WEKA’s default Elapsed_Time_training with four specialized measures 
+ * <p>· Timing Measures: The implementation extends WEKA’s default Elapsed_Time_training with four specialized measures 
  * to profile runtime components: elapsedTimeResampling (inherited from J48Consolidated) captures data sampling 
  * overhead; ElapsedTimeTrainingWholeCT records full consolidated tree construction (used in percentage-based mode); 
  * ElapsedTimeTrainingPartialCT tracks partial consolidated tree building; and ElapsedTimeTrainingAssocBagging measures
- * the time to generate all Bagging-associated base trees.<p/>
+ * the time to generate all Bagging-associated base trees.</p>
  * 
- * · Tree Structure Measures (Explainability Quantification): Beyond standard J48 metrics (TreeSize, NumLeaves), three 
+ * <p>· Tree Structure Measures (Explainability Quantification): Beyond standard J48 metrics (TreeSize, NumLeaves), three 
  * new measures quantify explainability: NumInnerNodes counts decision nodes (direct explanatory components); 
  * ExplanationLength computes average root-to-leaf path length; and WeightedExplanationLength adjusts this by leaf 
  * instance counts. These evaluate the trade-off between model complexity and human interpretability in the partial 
- * consolidated tree.<p/>
+ * consolidated tree.</p>
  * 
- * · Base Tree Ensemble Aggregates: For each structural measure (e.g., ExplanationLength), six aggregation statistics 
+ * <p>· Base Tree Ensemble Aggregates: For each structural measure (e.g., ExplanationLength), six aggregation statistics 
  * are computed across all Bagging-associated base trees: mean (Avg), median (Mdn), minimum (Min), maximum (Max), 
  * sum (Sum), and standard deviation (Dev). The 30 resulting metrics (e.g., measureAvgExplanationLength) characterize 
- * ensemble-wide behavior, enabling comparisons of stability and diversity.<p/>
+ * ensemble-wide behavior, enabling comparisons of stability and diversity.</p>
  * 
- * · Structure Preservation Measures: When pruneBaseTreesWithoutPreservingConsolidatedStructure is enabled, node-level 
+ * <p>· Structure Preservation Measures: When pruneBaseTreesWithoutPreservingConsolidatedStructure is enabled, node-level 
  * retention rates ([Str: p%]) are aggregated into five global metrics: measureAvg/Mdn/Min/Max/DevPercBaseTreesPreservingStructure.
- * These indicate how consistently base trees adhere to the explanatory tree’s structure.<p/>
+ * These indicate how consistently base trees adhere to the explanatory tree’s structure.</p>
  * 
  * <p>For more information, see:</p>
  * Jes&uacute;s M. P&eacute;rez and Olatz Arbelaitz and Jose Luis Jodra.  
@@ -146,7 +146,7 @@ import weka.core.TechnicalInformation.Type;
  * Igor Ibarguren and Jes&uacute;s M. P&eacute;rez and Javier Muguerza and Olatz Arbelaitz and Ainhoa Yera.  
  * "PCTBagging: From Inner Ensembles to Ensembles. A trade-off between Discriminating Capacity and Interpretability". Information Sciences (2022), Vol. 583, pp 219-238.
  * <a href="https://doi.org/10.1016/j.ins.2021.11.010" target="_blank">doi:10.1016/j.ins.2021.11.010</a>
- * <p/>
+ * <br/>
 <!-- globalinfo-end -->
  *
 <!-- technical-bibtex-start -->
@@ -163,7 +163,7 @@ import weka.core.TechnicalInformation.Type;
  *    author = "Jes\'us M. P\'erez and Olatz Arbelaitz and Jose Luis Jodra"
  * }
  * </pre>
- * <p/>
+ * <br/>
  * <pre>
  * &#64;article{Ibarguren2022,
  *    title = "PCTBagging: From Inner Ensembles to Ensembles. A trade-off between Discriminating Capacity and Interpretability",
@@ -175,7 +175,7 @@ import weka.core.TechnicalInformation.Type;
  *    author = "Igor Ibarguren and Jes\'us M. P\'erez and Javier Muguerza and Olatz Arbelaitz and Ainhoa Yera"
  * }
  * </pre>
- * <p/>
+ * <br/>
 <!-- technical-bibtex-end -->
  * *************************************************************************************<br/>
  * Attention! Removed 'final' modifier of 'j48.distributionForInstance(...)'
@@ -185,7 +185,7 @@ import weka.core.TechnicalInformation.Type;
  * </ul>
  * *************************************************************************************<br/>
 <!-- options-start -->
- * Valid options are: <p/>
+ * Valid options are: <br/>
  * 
  * J48 options <br/>
  * ==========
@@ -220,18 +220,18 @@ import weka.core.TechnicalInformation.Type;
  *  Determines that the way to set the number of samples to be generated will be based on
  *  a coverage value as a percent. In the case this option is not set, the number of samples
  *  will be determined using a fixed value. 
- *  (Set by default)</pre>
+ *  (Not set by default)</pre>
  * 
  * <pre> -RM-N &lt;number of samples&gt;
  *  Number of samples to be generated for use in the construction of the consolidated tree.
  *  It can be set as a fixed value or based on a coverage value as a percent, when -RM-C option
  *  is used, which guarantees the number of samples necessary to cover adequately the examples 
  *  of the original sample
- *  (default 5 for a fixed value or 99% for the case based on a coverage value)</pre>
+ *  (default 50 for a fixed value (or 99% for the case based on a coverage value))</pre>
  * 
  * <pre> -RM-R
  *  Determines whether or not replacement is used when generating the samples.
- *  (default false)</pre>
+ *  (default true for Bootstrap samples)</pre>
  * 
  * <pre> -RM-B &lt;Size of each sample(&#37;)&gt;
  *  Size of each sample(bag), as a percentage of the training set size.
@@ -239,7 +239,7 @@ import weka.core.TechnicalInformation.Type;
  *  * -1 (sizeOfMinClass): The size of the minority class  
  *  * -2 (Max): Maximum size taking into account &lt;distribution minority class&gt;
  *  *           and using no replacement
- *  (default -2)</pre>
+ *  (default 100.0 for Bootstrap (use -2 for Balanced samples))</pre>
  *  
  * <pre> -RM-D &lt;distribution minority class&gt;
  *  Determines the new value of the distribution of the minority class, if we want to change it.
@@ -248,22 +248,22 @@ import weka.core.TechnicalInformation.Type;
  *    (this option can only be used with binary problems (two classes datasets))
  *  * -1 (free): Works with the instances without taking into account their class  
  *  * -2 (stratified): Maintains the original class distribution in the new samples
- *  (default 50.0)</pre>
+ *  (default -1 for Bootstrap (use 50.0 for Balanced samples))</pre>
  * 
  * Options to Partially Consolidated Tree-Bagging (PCTBagging) multiple classifier<br/>
  * ============================================================================ 
- * <pre>-PCTB-C consolidation percent
- * Determines the number of inner nodes to leave as consolidated as a percent 
- * according to the inner nodes of the whole consolidated tree (If -PCTB-BP appears(by default).
- * If -PCTB-BP does not appear, it directly determines the number of internal nodes to be developed
+ * <pre>-PCTB-C consolidation percent (or number of inner nodes) 
+ * If -PCTB-BP appears, determines the number of inner nodes to leave as consolidated as a percent 
+ * according to the inner nodes of the whole consolidated tree.
+ * If -PCTB-BP does not appear(by default), it directly determines the number of internal nodes to be developed
  * as a specific value.    
- * (Default: 20.0)</pre>
+ * (Default: 3)</pre>
  *
  * <pre>-PCTB-BP
  * Set the way to set the number of inner nodes to be developed from the partial 
  * consolidated tree based on a percentage value with regard to the number of nodes 
- * in the whole consolidated tree (instead of using a concrete value).
- * (Default: true)</pre>
+ * in the whole consolidated tree (instead of using a concrete value (by default)).
+ * (Default: false)</pre>
  * 
  * <pre>-PCTB-PC criteria
  * Indicates the criteria used when choosing the next node to be developed in the construction
@@ -276,7 +276,7 @@ import weka.core.TechnicalInformation.Type;
  *  · 5: Node by node - Gain ratio (Set of samples)
  *  · 6: Node by node - Gain ratio (Whole data) x Size
  *  · 7: Node by node - Gain ratio (Set of samples) x Size
- * (Default: 5)</pre>
+ * (Default: Gain ratio (Set of samples))</pre>
  * 
  * <pre>-PCTB-HC
  * Build the partial tree ordered by a criteria using Hill Climbing (instead of Best-first).
@@ -284,11 +284,11 @@ import weka.core.TechnicalInformation.Type;
  *
  * <pre>-PCTB-CU
  * Use unpruned partial Consolidated Tree (CT).
- * (Default: false)</pre>
+ * (Default: true)</pre>
  * 
  * <pre>-PCTB-CC
  * Collapse the partial Consolidated Tree (CT).
- * (Default: true)</pre>
+ * (Default: false)</pre>
  * 
  * <pre>-PCTB-WP
  * Determines whether to prune the base trees without preserving the structure of
@@ -303,7 +303,7 @@ import weka.core.TechnicalInformation.Type;
  * <pre>-PCTB-P
  * Determines whether to show the explanation aggregated measures of the all decision trees
  * that compose the final classifier (MCS).  
- * (Default: false)</pre>
+ * (Default: true)</pre>
  *  
 <!-- options-end -->
  *
@@ -387,14 +387,14 @@ public class J48PartiallyConsolidated
 	 * if PCTBnumberConsoNodesHowToSet = "using a specific value", it directly indicates the number of 
 	 * internal nodes to be developed in the construction of the consolidated tree.
 	 */
-	protected float m_PCTBconsolidationPercent = (float)20.0;
+	protected float m_PCTBconsolidationPercent = (float)3;
 
 	/** Selected way to set the number of nodes to be developed from the partial consolidated tree;
 	 * based on a percentage value (e.g. 20%) with regard to the number of nodes in the whole 
 	 * consolidated tree (this implies to build the whole consolidated tree first) or
 	 * by using a concrete value (e.g. 5 nodes).
 	 */
-	private int m_PCTBconsolidationPercentHowToSet = NumberConsoNodes_Percentage;
+	private int m_PCTBconsolidationPercentHowToSet = NumberConsoNodes_Value;
 	
 	/** Indicates the criteria used when choosing the next node to be developed in the construction 
 	 * of the partial consolidated tree: Size, Pre-order, Gain ratio...
@@ -420,7 +420,7 @@ public class J48PartiallyConsolidated
 	 * and, independently, decide to prune (or not) the trees associated with the Bagging after the 
 	 * construction of the partial consolidated tree (with the original parameter).
 	 */
-	private boolean m_PCTBunprunedCT = false;
+	private boolean m_PCTBunprunedCT = true;
 	
 	/** Collapse partial Consolidated Tree (CT)?
 	 * Thus the original ‘collapseTree’ parameter (from J48) takes effect on the base trees of the Bagging
@@ -429,7 +429,7 @@ public class J48PartiallyConsolidated
 	 * and, independently, decide to collapse (or not) the trees associated with the Bagging after the 
 	 * construction of the partial consolidated tree (with the original parameter).
 	 */
-	private boolean m_PCTBcollapseCT = true;
+	private boolean m_PCTBcollapseCT = false;
 
 	/** Whether to prune the base trees without preserving the structure of the partially
 	 * consolidated tree.
@@ -444,12 +444,24 @@ public class J48PartiallyConsolidated
 
 	/** Whether to show the explanation aggregated measures of the all decision trees
 	 * that compose the final classifier (MCS). */
-	protected boolean m_PCTBprintExplanationMeasuresBaseTrees = false;
+	protected boolean m_PCTBprintExplanationMeasuresBaseTrees = true;
 
 	/** Array for storing the generated base classifiers.
 	 * (based on Bagging.java written by Eibe Frank eta al)
 	 * */
 	protected ClassifierTree[] m_Classifiers;
+
+	public J48PartiallyConsolidated() {
+		super();
+		/* Initialising the J48Consolidated options to configure the resampling method (RM) 
+		 * for generating samples to be used in the consolidation process
+		 * */
+		m_RMnumberSamplesHowToSet = J48Consolidated.NumberSamples_FixedValue;
+		m_RMnumberSamples = (float)50.0; // 50 samples 
+		m_RMreplacement = true;		// Bootstrap samples
+		m_RMbagSizePercent = 100;	// 100% for Bootstrap samples
+		m_RMnewDistrMinClass = (float)-1; // free for Bootstrap samples
+	}
 
 	/**
 	 * Returns a string describing the classifier
@@ -707,18 +719,18 @@ public class J48PartiallyConsolidated
 	 *  Determines that the way to set the number of samples to be generated will be based on
 	 *  a coverage value as a percent. In the case this option is not set, the number of samples
 	 *  will be determined using a fixed value. 
-	 *  (Set by default)</pre>
+	 *  (Not set by default)</pre>
 	 * 
 	 * <pre> -RM-N &lt;number of samples&gt;
 	 *  Number of samples to be generated for use in the construction of the consolidated tree.
 	 *  It can be set as a fixed value or based on a coverage value as a percent, when -RM-C option
 	 *  is used, which guarantees the number of samples necessary to cover adequately the examples 
 	 *  of the original sample
-	 *  (default 5 for a fixed value or 99% for the case based on a coverage value)</pre>
+	 *  (default 50 for a fixed value (or 99% for the case based on a coverage value))</pre>
 	 * 
 	 * <pre> -RM-R
 	 *  Determines whether or not replacement is used when generating the samples.
-	 *  (default false)</pre>
+	 *  (default true for Bootstrap samples)</pre>
 	 * 
 	 * <pre> -RM-B &lt;Size of each sample(&#37;)&gt;
 	 *  Size of each sample(bag), as a percentage of the training set size.
@@ -726,7 +738,7 @@ public class J48PartiallyConsolidated
 	 *  * -1 (sizeOfMinClass): The size of the minority class  
 	 *  * -2 (Max): Maximum size taking into account &lt;distribution minority class&gt;
 	 *  *           and using no replacement
-	 *  (default -2)</pre>
+	 *  (default 100.0 for Bootstrap (use -2 for Balanced samples))</pre>
 	 *  
 	 * <pre> -RM-D &lt;distribution minority class&gt;
 	 *  Determines the new value of the distribution of the minority class, if we want to change it.
@@ -735,22 +747,22 @@ public class J48PartiallyConsolidated
 	 *    (this option can only be used with binary problems (two classes datasets))
 	 *  * -1 (free): Works with the instances without taking into account their class  
 	 *  * -2 (stratified): Maintains the original class distribution in the new samples
-	 *  (default 50.0)</pre>
+	 *  (default -1 for Bootstrap (use 50.0 for Balanced samples))</pre>
 	 * 
 	 * Options to Partially Consolidated Tree-Bagging (PCTBagging) multiple classifier<br/>
 	 * ============================================================================ 
-	 * <pre>-PCTB-C consolidation percent
-	 * Determines the number of inner nodes to leave as consolidated as a percent 
-	 * according to the inner nodes of the whole consolidated tree (If -PCTB-BP appears(by default).
-	 * If -PCTB-BP does not appear, it directly determines the number of internal nodes to be developed
+	 * <pre>-PCTB-C consolidation percent (or number of inner nodes) 
+	 * If -PCTB-BP appears, determines the number of inner nodes to leave as consolidated as a percent 
+	 * according to the inner nodes of the whole consolidated tree.
+	 * If -PCTB-BP does not appear(by default), it directly determines the number of internal nodes to be developed
 	 * as a specific value.    
-	 * (Default: 20.0)</pre>
+	 * (Default: 3)</pre>
 	 *
 	 * <pre>-PCTB-BP
 	 * Set the way to set the number of inner nodes to be developed from the partial 
 	 * consolidated tree based on a percentage value with regard to the number of nodes 
-	 * in the whole consolidated tree (instead of using a concrete value).
-	 * (Default: true)</pre>
+	 * in the whole consolidated tree (instead of using a concrete value (by default)).
+	 * (Default: false)</pre>
 	 * 
 	 * <pre>-PCTB-PC criteria
 	 * Indicates the criteria used when choosing the next node to be developed in the construction
@@ -763,7 +775,7 @@ public class J48PartiallyConsolidated
 	 *  · 5: Node by node - Gain ratio (Set of samples)
 	 *  · 6: Node by node - Gain ratio (Whole data) x Size
 	 *  · 7: Node by node - Gain ratio (Set of samples) x Size
-	 * (Default: 5)</pre>
+	 * (Default: Gain ratio (Set of samples))</pre>
 	 * 
 	 * <pre>-PCTB-HC
 	 * Build the partial tree ordered by a criteria using Hill Climbing (instead of Best-first).
@@ -771,11 +783,11 @@ public class J48PartiallyConsolidated
 	 *
 	 * <pre>-PCTB-CU
 	 * Use unpruned partial Consolidated Tree (CT).
-	 * (Default: false)</pre>
+	 * (Default: true)</pre>
 	 * 
 	 * <pre>-PCTB-CC
 	 * Collapse the partial Consolidated Tree (CT).
-	 * (Default: true)</pre>
+	 * (Default: false)</pre>
 	 * 
 	 * <pre>-PCTB-WP
 	 * Determines whether to prune the base trees without preserving the structure of
@@ -790,7 +802,7 @@ public class J48PartiallyConsolidated
 	 * <pre>-PCTB-P
 	 * Determines whether to show the explanation aggregated measures of the all decision trees
 	 * that compose the final classifier (MCS).  
-	 * (Default: false)</pre>
+	 * (Default: true)</pre>
 	 *  
 	 * @return an enumeration of all the available options.
 	 */
@@ -805,20 +817,63 @@ public class J48PartiallyConsolidated
 	    while (en.hasMoreElements())
 	    	newVector.addElement((Option) en.nextElement());
 
+		// Options to set the Resampling Method (RM) for the generation of samples
+		//  to use in the consolidation process
+		// =========================================================================
+		newVector.
+		addElement(new Option("\tSet the number of samples to be generated based on a coverage value\n" +
+				"\tas a percentage. If not set, the number of samples will be determined using a \n"	+
+				"\tfixed value (by default).",
+				"RM-C", 0, "-RM-C"));
+		newVector.
+		addElement(new Option("\tNumber of samples to be generated for the use in the construction of the\n" +
+				"\tconsolidated tree.\n" +
+				"\tIt can be set as a fixed value or based on a coverage value as a percentage, \n" +
+				"\twhen -RM-C option is used, which guarantees the number of samples necessary \n" +
+				"\tto adequately cover the examples of the original sample.\n" +
+				"\t(default: 50 for a fixed value (use " + Utils.doubleToString(m_coveragePercent,0) + "% for the case based on a coverage value))",
+				"RM-N", 1, "-RM-N <Number of samples>"));
+		newVector.
+		addElement(new Option("\tUse replacement to generate the set of samples\n" +
+				"\t(default true for Bootstrap samples)",
+				"RM-R", 0, "-RM-R"));
+		newVector.
+		addElement(new Option("\tSize of each sample(bag), as a percentage of the training set size.\n" +
+				"\tCombined with the option <distribution minority class> accepts:\n" +
+				"\t * -1 (sizeOfMinClass): The size of the minority class\n" +
+				"\t * -2 (maxSize): Maximum size taking <distribution minority class>\n" +
+				"\t             into account and using no replacement\n" +
+				"\t(default 100.0 for Bootstrap (use -2 for Balanced samples))",
+				"RM-B", 1, "-RM-B <Size of each sample(%)>"));
+		newVector.
+		addElement(new Option(
+				"\tDetermines the new value of the distribution of the minority class.\n" +
+						"\tIt can be one of the following values:\n" +
+						"\t * A value between 0 and 100 to change the portion of minority class\n" +
+						"\t              instances in the new samples\n" +
+						"\t   (If the dataset is multi-class, only the special value 50.0 will\n" +
+						"\t              be accepted to balance the classes)\n" +
+						"\t * -1 (free): Works with the instances without taking their class\n" +
+						"\t              into account\n" +
+						"\t * -2 (stratified): Maintains the original class distribution in the\n" +
+						"\t              new samples\n" +
+						"\t(default -1 for Bootstrap (use 50.0 for Balanced samples))",
+						"RM-D", 1, "-RM-D <distribution minority class>"));
+
 		// Options to leave partially consolidated the built consolidated tree (PCTB)
 		// =========================================================================
 		newVector.
 		addElement(new Option(
-				"\tDetermines the number of inner nodes to leave as consolidated as a percent\n" +
-				"\taccording to the inner nodes of the whole consolidated tree (If -PCTB-BP appears(by default).\n" +
-				"\tIf -PCTB-BP does not appear, it directly determines the number of internal nodes to be developed\n" +
+				"\tIf -PCTB-BP appears, determines the number of inner nodes to leave as consolidated as a percent\n" +
+				"\taccording to the inner nodes of the whole consolidated tree.\n" +
+				"\tIf -PCTB-BP does not appear(by default), it directly determines the number of internal nodes to be developed\n" +
 				"\tas a specific value.\n" +
-				"\t(default 20.0)",
-				"PCTB-C", 1, "-PCTB-C <consolidation percent (or a specific value)>"));
+				"\t(default 3)",
+				"PCTB-C", 1, "-PCTB-C <a specific value (or consolidation percent)>"));
 		newVector.
 		addElement(new Option(
 				"\tSet the way to set the number of inner nodes to be developed from the partial consolidated tree based on a percentage value\n" +
-				"\twith regard to the number of nodes in the whole consolidated tree (instead of using a concrete value)\n",
+				"\twith regard to the number of nodes in the whole consolidated tree (instead of using a concrete value (by default))\n",
 				"PCTB-BP", 0, "-PCTB-BP"));
 		newVector.
 		addElement(new Option(
@@ -832,17 +887,17 @@ public class J48PartiallyConsolidated
 				"\t * 5: Node by node - Gain ratio (Set of samples)\n" +
 				"\t * 6: Node by node - Gain ratio (Whole data) x Size\n" +
 				"\t * 7: Node by node - Gain ratio (Set of samples) x Size\n" +
-				"\t(default Size)",
+				"\t(default: Gain ratio (Set of samples))",
 				"PCTB-PC", 1, "-PCTB-PC <criteria>"));
-		newVector.addElement(new Option("\tSet the heuristic search algorithm to be used with the priority criteria to build the tree as Hill Climbing\n" +
+		newVector.addElement(new Option("\tSet the heuristic search algorithm to be used with the priority criteria to build the tree as Hill Climbing (by default)\n" +
 				"\t, instead of Best-first (original).", "PCTB-HC", 0, "-PCTB-HC"));
-	    newVector.addElement(new Option("\tUse unpruned partial Consolidated Tree.", "PCTB-CU", 0, "-PCTB-CU"));
-	    newVector.addElement(new Option("\tCollpase the partial Consolidated Tree.", "PCTB-CC", 0, "-PCTB-CC"));
+	    newVector.addElement(new Option("\tUse unpruned partial Consolidated Tree (by default).", "PCTB-CU", 0, "-PCTB-CU"));
+	    newVector.addElement(new Option("\tCollpase the partial Consolidated Tree (Not set by default).", "PCTB-CC", 0, "-PCTB-CC"));
 	    newVector.
 	    addElement(new Option(
 	            "\tDetermines whether to prune the base trees without preserving the structure " +
 	            "\tthe partially consolidated tree.\n" + 
-	            "\t(default false)",
+	            "\t(default true)",
 	            "PCTB-WP", 0, "-PCTB-WP"));
 		newVector.
 		addElement(new Option(
@@ -854,7 +909,7 @@ public class J48PartiallyConsolidated
 	    addElement(new Option(
 	            "\tDetermines whether to show the explanation aggregated measures of the all base trees" +
 	            "\tthat compose the final classifier (MCS).\n" + 
-	            "\t(default false)",
+	            "\t(default true)",
 	            "PCTB-P", 0, "-PCTB-P"));
 
 	    return newVector.elements();
@@ -863,22 +918,22 @@ public class J48PartiallyConsolidated
 	 * Parses a given list of options.
 	 * 
    <!-- options-start -->
-	 * Valid options are: <p/>
+	 * Valid options are: <br/>
 	 * 
 	 * Options to Partially Consolidated Tree-Bagging (PCTBagging) multiple classifier<br/>
 	 * ============================================================================ 
-	 * <pre>-PCTB-C consolidation percent
-	 * Determines the number of inner nodes to leave as consolidated as a percent 
-	 * according to the inner nodes of the whole consolidated tree (If -PCTB-BP appears(by default).
-	 * If -PCTB-BP does not appear, it directly determines the number of internal nodes to be developed
+	 * <pre>-PCTB-C consolidation percent (or number of inner nodes) 
+	 * If -PCTB-BP appears, determines the number of inner nodes to leave as consolidated as a percent 
+	 * according to the inner nodes of the whole consolidated tree.
+	 * If -PCTB-BP does not appear(by default), it directly determines the number of internal nodes to be developed
 	 * as a specific value.    
-	 * (Default: 20.0)</pre>
+	 * (Default: 3)</pre>
 	 *
 	 * <pre>-PCTB-BP
 	 * Set the way to set the number of inner nodes to be developed from the partial 
 	 * consolidated tree based on a percentage value with regard to the number of nodes 
-	 * in the whole consolidated tree (instead of using a concrete value).
-	 * (Default: true)</pre>
+	 * in the whole consolidated tree (instead of using a concrete value (by default)).
+	 * (Default: false)</pre>
 	 * 
 	 * <pre>-PCTB-PC criteria
 	 * Indicates the criteria used when choosing the next node to be developed in the construction
@@ -891,7 +946,7 @@ public class J48PartiallyConsolidated
 	 *  · 5: Node by node - Gain ratio (Set of samples)
 	 *  · 6: Node by node - Gain ratio (Whole data) x Size
 	 *  · 7: Node by node - Gain ratio (Set of samples) x Size
-	 * (Default: 5)</pre>
+	 * (Default: Gain ratio (Set of samples))</pre>
 	 * 
 	 * <pre>-PCTB-HC
 	 * Build the partial tree ordered by a criteria using Hill Climbing (instead of Best-first).
@@ -899,11 +954,11 @@ public class J48PartiallyConsolidated
 	 *
 	 * <pre>-PCTB-CU
 	 * Use unpruned partial Consolidated Tree (CT).
-	 * (Default: false)</pre>
+	 * (Default: true)</pre>
 	 * 
 	 * <pre>-PCTB-CC
 	 * Collapse the partial Consolidated Tree (CT).
-	 * (Default: true)</pre>
+	 * (Default: false)</pre>
 	 * 
 	 * <pre>-PCTB-WP
 	 * Determines whether to prune the base trees without preserving the structure of
@@ -918,7 +973,7 @@ public class J48PartiallyConsolidated
 	 * <pre>-PCTB-P
 	 * Determines whether to show the explanation aggregated measures of the all decision trees
 	 * that compose the final classifier (MCS).  
-	 * (Default: false)</pre>
+	 * (Default: true)</pre>
 	 *  
    <!-- options-end -->
 	 *
@@ -1457,7 +1512,7 @@ public class J48PartiallyConsolidated
 		return "Way to set the number of nodes to be developed from the partial consolidated tree:\n" +
 				" · using a fixed value which directly indicates the number nodes to consolidate or\n" +
 				" · based on a value as a percentage with regard to the number of nodes in the whole\n" +
-				"   consolidated tree.\n";
+				"   consolidated tree.";
 	}
 	
 	/**
@@ -1505,7 +1560,7 @@ public class J48PartiallyConsolidated
 				" · Node by node: Gain ratio (Whole data)\n" + 
 				" · Node by node: Gain ratio (Set of samples)\n" + 
 				" · Node by node: Gain ratio (Whole data) x Size\n" +
-				" · Node by node: Gain ratio (Set of samples) x Size\n";
+				" · Node by node: Gain ratio (Set of samples) x Size";
 	}
 
 	/**
@@ -1547,7 +1602,7 @@ public class J48PartiallyConsolidated
 	public String PCTBheuristicSearchAlgorithmTipText() {
 		return "Way to set the heuristic search algorithm to be used with the priority criteria to build the partial consolidated tree:\n" +
 				" · Best-first (Original)\n" +
-				" · Hill Climbing (In-depth)\n";
+				" · Hill Climbing (In-depth)";
 	}
 	
 	/**
@@ -1586,7 +1641,7 @@ public class J48PartiallyConsolidated
 	 * displaying in the explorer/experimenter gui
 	 */
 	public String PCTBunprunedCTTipText() {
-		return "whether to prune or not the partial Consolidated Tree (CT).";
+		return "Whether to prune or not the partial Consolidated Tree (CT).";
 	}
 	
 	/**
@@ -1615,7 +1670,7 @@ public class J48PartiallyConsolidated
 	 * displaying in the explorer/experimenter gui
 	 */
 	public String PCTBcollapseCTTipText() {
-		return "whether to collapse or not the partial Consolidated Tree (CT).";
+		return "Whether to collapse or not the partial Consolidated Tree (CT).";
 	}
 	
 	/**
@@ -1734,6 +1789,71 @@ public class J48PartiallyConsolidated
 	public boolean getPCTBprintExplanationMeasuresBaseTrees() {
 
 		return m_PCTBprintExplanationMeasuresBaseTrees;
+	}
+	
+	/**
+	 * Returns the tip text for this property
+	 * @return tip text for this property suitable for
+	 * displaying in the explorer/experimenter gui
+	 */
+	public String RMnumberSamplesHowToSetTipText() {
+		return "Way to set the number of samples to be generated:\n" +
+				" · using a fixed value which directly indicates the number of samples to be generated (by default)\n" +
+				" · based on a coverage value as a percentage";
+	}
+
+	/**
+	 * Returns the tip text for this property
+	 * @return tip text for this property suitable for
+	 * displaying in the explorer/experimenter gui
+	 */
+	public String RMnumberSamplesTipText() {
+		return "Number of samples to be generated for the use in the consolidation process (fixed value) or based on a coverage value as a %:\n" +
+				" · if RMnumberSamplesHowToSet == " + (new SelectedTag(NumberSamples_FixedValue,TAGS_WAYS_TO_SET_NUMBER_SAMPLES)).getSelectedTag().getReadable() + ":\n" +
+				"    A positive value which directly indicates the number of samples to be generated\n" + 
+				" · if RMnumberSamplesHowToSet == " + (new SelectedTag(NumberSamples_BasedOnCoverage,TAGS_WAYS_TO_SET_NUMBER_SAMPLES)).getSelectedTag().getReadable() + ":\n" +
+				"    A positive value as a percentage, the coverage value, which guarantees the number of samples necessary\n" +
+				"    to adequately cover the examples of the original sample\n" +
+				" (default: 50 for a fixed value (or " + Utils.doubleToString(m_coveragePercent,0) + "% for the case based on a coverage value))";
+	}
+
+	/**
+	 * Returns the tip text for this property
+	 * @return tip text for this property suitable for
+	 * displaying in the explorer/experimenter gui
+	 */
+	public String RMreplacementTipText() {
+		return "Whether replacement is performed to generate the set of samples\n" +
+				" (default true for Bootstrap samples)";
+	}
+
+	/**
+	 * Returns the tip text for this property
+	 * @return tip text for this property suitable for
+	 * displaying in the explorer/experimenter gui
+	 */
+	public String RMbagSizePercentTipText() {
+		return "Size of each sample(bag), as a percentage of the training set size (or -1 (sizeOfMinClass) or -2 (maxSize);\n" +
+				"Combined with the option <distribution minority class>, RMnewDistrMinClass, accepts:\n" +
+				" · -1 (sizeOfMinClass): The size of the minority class\n" +
+				" · -2 (maxSize): Maximum size taking <distribution minority class> into account\n" +
+				"             and using no replacement\n" +
+				" (default 100% for Bootstrap (use -2 for Balanced samples))";
+	}
+
+	/**
+	 * Returns the tip text for this property
+	 * @return tip text for this property suitable for
+	 * displaying in the explorer/experimenter gui
+	 */
+	public String RMnewDistrMinClassTipText() {
+		return "Determines the new value of the distribution of the minority class, if we want to change it (or -1 (free) or -2 (stratified));\n" +
+				"It can be one of the following values:\n" +
+				" · A value between 0 and 100 to change the portion of minority class instances in the new samples\n" +
+				"   (If the dataset is multi-class, only the special value 50 will be accepted to balance the classes)\n" +
+				" · -1 (free): Works with the instances without taking their class into account\n" +  
+				" · -2 (stratified): Maintains the original class distribution in the new samples\n" +
+				" (default -1 for Bootstrap (use 50 for Balanced samples))";
 	}
 
 }
