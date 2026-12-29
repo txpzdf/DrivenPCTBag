@@ -92,7 +92,6 @@ public class C45ConsolidatedPruneableClassifierTree extends
 		/** Number of Samples. */
 		int numberSamples = samplesVector.length;
 	
-
 		if (keepData) {
 			m_train = data;
 		}
