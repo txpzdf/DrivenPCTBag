@@ -16,7 +16,7 @@
 
 /*
  *    J48Consolidated.java
- *    Copyright (C) 2021 ALDAPA Team (http://www.aldapa.eus)
+ *    Copyright (C) 2026 ALDAPA Team (http://www.aldapa.eus)
  *    Faculty of Informatics, Donostia, 20018
  *    University of the Basque Country (UPV/EHU), Basque Country
  *    
@@ -1038,11 +1038,11 @@ TechnicalInformationHandler {
 	 * <pre> -RM-B &lt;Size of each sample(&#37;)&gt;
 	 *  Size of each sample(bag), as a percentage of the training set size.
 	 *  Combined with the option &lt;distribution minority class&gt; accepts:
-	 *  * -1 (sizeOfMinClass): The size of the minority class  
+	 *  * -1 (sizeOfMinClass): The size of the minority class
 	 *  * -2 (Max): Maximum size taking into account &lt;distribution minority class&gt;
 	 *  *           and using no replacement
 	 *  (default -2 for Balanced samples (or 100.0 for Bootstrap))</pre>
-	 *  
+	 * 
 	 * <pre> -RM-D &lt;distribution minority class&gt;
 	 *  Determines the new value of the distribution of the minority class, if we want to change it.
 	 *  It can be one of the following values:
@@ -1147,7 +1147,7 @@ TechnicalInformationHandler {
 	 *  * -2 (Max): Maximum size taking into account &lt;distribution minority class&gt;
 	 *  *           and using no replacement
 	 *  (default -2 for Balanced samples (or 100.0 for Bootstrap))</pre>
-	 *  
+	 * 
 	 * <pre> -RM-D &lt;distribution minority class&gt;
 	 *  Determines the new value of the distribution of the minority class, if we want to change it.
 	 *  It can be one of the following values:
@@ -1156,7 +1156,7 @@ TechnicalInformationHandler {
 	 *  * -1 (free): Works with the instances without taking into account their class  
 	 *  * -2 (stratified): Maintains the original class distribution in the new samples
 	 *  (default 50.0 for Balanced samples (or -1 for Bootstrap))</pre>
-	 *   
+	 * 
    <!-- options-end -->
 	 *
 	 * @param options the list of options as an array of strings
